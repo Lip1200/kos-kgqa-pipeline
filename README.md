@@ -11,15 +11,33 @@ Ask questions in natural language, get answers from knowledge graphs.
 
 ## Quick Start
 
-### Backend
+### Docker (recommended)
+
+> Requires Docker and Docker Compose. First build takes ~5–10 min (PyTorch + spaCy models).
 
 ```bash
+cp .env.example .env
+# Edit .env — set LLM_ENDPOINT, LLM_API_KEY, LLM_MODEL, and SPARQL_ENDPOINT
+docker-compose up
+```
+
+- Frontend → http://localhost:3000
+- Backend API → http://localhost:8000
+
+ChromaDB data and HuggingFace model cache are persisted in Docker volumes across restarts.
+
+### Manual setup
+
+**Backend**
+
+```bash
+uv sync
 uv run python main.py api
 ```
 
 Runs on `http://localhost:8000`.
 
-### Frontend
+**Frontend**
 
 ```bash
 cd ui && npm install
@@ -37,9 +55,13 @@ Open `http://localhost:3000`.
 
 ## What you need
 
-- Python 3.10+
-- Node.js 18+
-- `uv` (Python package manager)
+**Docker setup**
+- Docker + Docker Compose
+- An OpenAI-compatible LLM endpoint (e.g. OpenAI, Ollama, vLLM)
+- A SPARQL endpoint (DBpedia, Wikidata, or your own)
+
+**Manual setup**
+- Python 3.10+, Node.js 18+, `uv`
 - `.env` configured — see [Environment variables](#environment-variables) below
 
 ## Key endpoints
@@ -89,13 +111,14 @@ docs/
 
 ```env
 # Knowledge graph
-SPARQL_ENDPOINT=your_sparql_endpoint
+SPARQL_ENDPOINT=https://dbpedia.org/sparql   # or your own endpoint
 
-# LLM for SPARQL generation
-LLM_ENDPOINT=your_llm_endpoint
-LLM_MODEL=your_llm_model
+# LLM for SPARQL generation (OpenAI-compatible)
+LLM_ENDPOINT=https://api.openai.com/v1
+LLM_API_KEY=sk-...
+LLM_MODEL=gpt-4o-mini
 
-# Storage
+# Storage (override in Docker via docker-compose.yml)
 CHROMA_DB_PATH=./data/chroma_db
 
 # Server
