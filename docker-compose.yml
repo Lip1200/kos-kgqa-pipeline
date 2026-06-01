@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/app/data/chroma_db
+      - hf_cache:/root/.cache/huggingface
+    env_file:
+      - .env
+    environment:
+      CHROMA_DB_PATH: /app/data/chroma_db
+
+  frontend:
+    build: ./ui
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  chroma_data:
+  hf_cache:
